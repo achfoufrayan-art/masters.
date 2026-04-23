@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MASTERS STAFF · Premium Nexus</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, sans-serif;
+        }
+
+        /* VIDEO BACKGROUND */
+        .video-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+        .dark-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(5px);
+            z-index: -1;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            color: #eef2ff;
+        }
+
+        /* DISCORD-LAYOUT */
+        .app-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* CHANNEL SIDEBAR */
+        .channels-sidebar {
+            width: 260px;
+            background: rgba(18, 22, 40, 0.85);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid #e31b2340;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem 0.8rem;
+            gap: 1.5rem;
+            overflow-y: auto;
+            animation: slideInLeft 0.4s ease;
+        }
+        .server-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e31b23;
+            margin-bottom: 0.5rem;
+        }
+        .server-header img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            padding: 4px;
+            transition: transform 0.2s;
+        }
+        .server-header img:hover {
+            transform: scale(1.05);
+        }
+        .channel-category {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #b9c7ff;
+            margin: 0.8rem 0 0.3rem 0;
+        }
+        .channel-btn {
+            background: transparent;
+            border: none;
+            color: #dbdeff;
+            padding: 0.5rem 0.8rem;
+            margin: 2px 0;
+            border-radius: 8px;
+            text-align: left;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .channel-btn:hover {
+            background: #2a2f55;
+            color: white;
+            transform: translateX(4px);
+        }
+        .channel-btn.active {
+            background: #e31b23;
+            color: white;
+            box-shadow: 0 0 12px rgba(227, 27, 35, 0.6);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chat-header-bar {
+            background: rgba(12, 16, 33, 0.7);
+            backdrop-filter: blur(8px);
+            padding: 0.8rem 1.5rem;
+            border-bottom: 1px solid #e31b2350;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeInDown 0.4s ease;
+        }
+        .chat-area {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        .messages-panel {
+            flex: 2.5;
+            display: flex;
+            flex-direction: column;
+            background: rgba(5, 8, 18, 0.6);
+            backdrop-filter: blur(4px);
+            padding: 1rem;
+        }
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+        .msg {
+            background: #1e263ec9;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            width: fit-content;
+            max-width: 80%;
+            border-left: 3px solid #e31b23;
+            transition: all 0.2s;
+            animation: fadeInUp 0.3s ease;
+        }
+        .msg:hover {
+            transform: translateX(5px);
+            background: #2a3459c9;
+        }
+        .msg strong {
+            color: #ffb7b7;
+            cursor: pointer;
+            transition: text-shadow 0.2s;
+        }
+        .msg strong:hover {
+            text-decoration: underline;
+            text-shadow: 0 0 4px #ff5e5e;
+        }
+        .system-msg {
+            background: #2e2a1fcc;
+            border-left-color: #ffcd6b;
+        }
+        .chat-input-form {
+            display: flex;
+            gap: 10px;
+            background: #0f1629cc;
+            padding: 0.6rem;
+            border-radius: 40px;
+            transition: all 0.2s;
+        }
+        .chat-input-form input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.6rem;
+            color: white;
+            outline: none;
+        }
+        .chat-input-form button {
+            background: #e31b23;
+            border: none;
+            border-radius: 30px;
+            padding: 0 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .chat-input-form button:hover {
+            background: #b31218;
+            transform: scale(1.02);
+            box-shadow: 0 0 12px #e31b23;
+        }
+
+        /* RIGHT PANEL (Staff Metrics) */
+        .right-panel {
+            width: 320px;
+            background: rgba(8, 12, 26, 0.85);
+            backdrop-filter: blur(8px);
+            border-left: 1px solid #e31b2340;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: 0.3s ease-in-out;
+            animation: slideInRight 0.4s ease;
+        }
+        .right-panel.collapsed {
+            display: none;
+        }
+        .staff-table {
+            width: 100%;
+            font-size: 0.7rem;
+            border-collapse: collapse;
+        }
+        .staff-table th, .staff-table td {
+            padding: 6px 4px;
+            border-bottom: 1px solid #e31b2360;
+            text-align: left;
+        }
+        .mini-btn {
+            background: #1f2b4b;
+            border: none;
+            border-radius: 30px;
+            padding: 4px 8px;
+            font-size: 0.65rem;
+            color: white;
+            cursor: pointer;
+            margin: 2px;
+            transition: all 0.2s;
+        }
+        .mini-btn:hover {
+            background: #e31b23;
+            transform: scale(1.05);
+            box-shadow: 0 0 8px rgba(227,27,35,0.5);
+        }
+        .inline-controls {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .badge-count {
+            background: #2a3a60;
+            border-radius: 30px;
+            padding: 2px 6px;
+            transition: 0.1s;
+        }
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000dd;
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+        }
+        .staff-notes-modal {
+            background: #0e172fe6;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid #e31b23;
+            animation: zoomIn 0.3s ease;
+        }
+        .staff-notes-modal table {
+            width: 100%;
+            font-size: 0.8rem;
+            border-collapse: collapse;
+        }
+        .staff-notes-modal th, .staff-notes-modal td {
+            padding: 8px;
+            border-bottom: 1px solid #e31b2360;
+            text-align: center;
+        }
+        .profile-modal {
+            background: #0e172fe6;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            width: 420px;
+            border: 1px solid #e31b23;
+            animation: zoomIn 0.3s ease;
+        }
+        /* LOGIN */
+        .login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+        .login-card {
+            background: #0a1022;
+            border-radius: 2rem;
+            padding: 2rem;
+            width: 380px;
+            text-align: center;
+            border: 1px solid #e31b23;
+            animation: zoomIn 0.3s ease;
+        }
+        .login-card input {
+            width: 100%;
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 40px;
+            background: #111827;
+            border: 1px solid #e31b2360;
+            color: white;
+            transition: all 0.2s;
+        }
+        .login-card input:focus {
+            border-color: #e31b23;
+            box-shadow: 0 0 10px #e31b23;
+            outline: none;
+        }
+        .login-card button {
+            background: #e31b23;
+            width: 100%;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .login-card button:hover {
+            background: #b31218;
+            transform: scale(1.02);
+            box-shadow: 0 0 12px #e31b23;
+        }
+        .toggle-auth {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            justify-content: center;
+        }
+        .auth-tab {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .auth-tab.active {
+            background: #e31b23;
+            box-shadow: 0 0 8px #e31b23;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<video autoplay loop muted playsinline class="video-bg">
+    <source src="masters.mp4" type="video/mp4">
+</video>
+<div class="dark-overlay"></div>
+<div id="root"></div>
+
+<script>
+    // ---------- DATABASE ----------
+    let users = [
+        { id: "u0", username: "Overlord", password: "owner123", role: "owner", rank: "Supreme Master", whitelisted: true, banned: false },
+        { id: "u1", username: "AdminPrime", password: "admin123", role: "admin", rank: "High Administrator", whitelisted: true, banned: false },
+        { id: "u2", username: "ModeratorZen", password: "mod123", role: "masters_moderator", rank: "Masters Moderator", whitelisted: true, banned: false },
+        { id: "u3", username: "SpecOps", password: "spec123", role: "t.spec", rank: "T.SPEC Agent", whitelisted: true, banned: false },
+        { id: "u4", username: "WhitelistKing", password: "white123", role: "t.whitelist", rank: "Whitelist Guardian", whitelisted: true, banned: false },
+        { id: "u5", username: "SupportMedic", password: "sup123", role: "t.support", rank: "T.SUPPORT Healer", whitelisted: true, banned: false },
+        { id: "u6", username: "TicketMaster", password: "ticket123", role: "t.tickets", rank: "T.TICKETS Warden", whitelisted: true, banned: false },
+        { id: "u7", username: "RookieMember", password: "member", role: "member", rank: "Citizen", whitelisted: false, banned: false },
+        { id: "u_owner", username: "achfoufdev", password: "19841985", role: "owner", rank: "Supreme Architect", whitelisted: true, banned: false }
+    ];
+
+    let currentSession = null;
+    let activeChannel = "general";
+
+    const channels = {
+        spec:      { name: "🔐 T.SPEC", lock: "t.spec", messages: [{ sender: "System", text: "🔒 Confidential staff channel" }] },
+        whitelist: { name: "📜 T.WHITELIST", lock: "t.whitelist", messages: [{ sender: "System", text: "📜 High clearance zone" }] },
+        support:   { name: "🎧 T.SUPPORT", lock: "t.support", messages: [{ sender: "System", text: "🎧 Support & tickets help" }] },
+        tickets:   { name: "🎫 T.TICKETS", lock: "t.tickets", messages: [{ sender: "System", text: "🎫 Ticket management" }] },
+        general:   { name: "🌐 GENERAL", lock: null, messages: [{ sender: "System", text: "🌍 Welcome to General Chat" }] },
+        adminzone: { name: "👑 ADMIN ZONE", lock: "admin", messages: [{ sender: "System", text: "👑 Full authority zone" }] }
+    };
+
+    // Staff metrics: each staff has whitelist (text), spec (number), support (number), tickets (number)
+    let staffMetrics = [
+        { name: "Overlord", roleTag: "owner", whitelist: "✓ Master", spec: 95, support: 88, tickets: 3 },
+        { name: "AdminPrime", roleTag: "admin", whitelist: "✓ Elite", spec: 82, support: 91, tickets: 1 },
+        { name: "ModeratorZen", roleTag: "masters_moderator", whitelist: "✓ Core", spec: 76, support: 79, tickets: 5 },
+        { name: "achfoufdev", roleTag: "owner", whitelist: "✓ Supreme", spec: 100, support: 100, tickets: 99 }
+    ];
+
+    // Permissions
+    function canAccessChannel(chKey, userRole) {
+        const lock = channels[chKey]?.lock;
+        if (!lock) return true;
+        if (lock === "admin") return (userRole === "admin" || userRole === "owner" || userRole === "masters_moderator");
+        if (lock === userRole) return true;
+        if (userRole === "owner" || userRole === "admin") return true;
+        return false;
+    }
+    function canSendToChannel(chKey, userRole) {
+        if (chKey === "adminzone") return (userRole === "admin" || userRole === "owner" || userRole === "masters_moderator");
+        return canAccessChannel(chKey, userRole);
+    }
+    function canModifyStaff(role) {
+        return role === "owner" || role === "admin" || role === "masters_moderator";
+    }
+    function canBan(role) { return role === "owner" || role === "admin"; }
+    function generateId() { return Date.now() + "_" + Math.random().toString(36).substr(2, 6); }
+
+    // Render simplified staff table (right panel)
+    function renderStaffTable() {
+        const tbody = document.getElementById("staffTableBody");
+        if (!tbody) return;
+        const canEdit = canModifyStaff(currentSession?.role);
+        tbody.innerHTML = "";
+        staffMetrics.forEach((entry, idx) => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerHTML = `${entry.name} (${entry.roleTag})`;
+            row.insertCell(1).innerHTML = entry.whitelist;
+            row.insertCell(2).innerHTML = entry.spec;
+            row.insertCell(3).innerHTML = entry.support;
+            row.insertCell(4).innerHTML = entry.tickets;
+            const actCell = row.insertCell(5);
+            if (canEdit) {
+                actCell.innerHTML = `<button class="mini-btn editStaffQuick" data-idx="${idx}">✏️</button> <button class="mini-btn delStaffQuick" data-idx="${idx}" style="background:#7a2e3e;">🗑️</button>`;
+            } else {
+                actCell.innerHTML = "—";
+            }
+        });
+        if (canEdit) {
+            document.querySelectorAll(".editStaffQuick").forEach(btn => btn.addEventListener("click", (e) => {
+                let idx = btn.dataset.idx;
+                let e2 = staffMetrics[idx];
+                let n = prompt("Name", e2.name); if(n) e2.name = n;
+                let w = prompt("Whitelist status", e2.whitelist); if(w) e2.whitelist = w;
+                let s = prompt("Spec points", e2.spec); if(s) e2.spec = parseInt(s)||0;
+                let su = prompt("Support points", e2.support); if(su) e2.support = parseInt(su)||0;
+                let t = prompt("Tickets", e2.tickets); if(t) e2.tickets = parseInt(t)||0;
+                renderStaffTable();
+            }));
+            document.querySelectorAll(".delStaffQuick").forEach(btn => btn.addEventListener("click", (e) => {
+                if(confirm("Delete staff?")) { staffMetrics.splice(btn.dataset.idx, 1); renderStaffTable(); }
+            }));
+        }
+    }
+
+    // Detailed Staff Notes Modal (only for masters_moderator+)
+    function openStaffNotesModal() {
+        if (!canModifyStaff(currentSession?.role)) {
+            alert("Only Masters Moderator, Admin or Owner can access Staff Notes.");
+            return;
+        }
+        const modal = document.createElement("div");
+        modal.className = "modal-overlay";
+        modal.innerHTML = `
+            <div class="staff-notes-modal">
+                <h2 style="margin-bottom:1rem;">📋 Staff Notes · Full Control</h2>
+                <div style="overflow-x:auto;">
+                    <table id="staffNotesTable">
+                        <thead>
+                            <tr style="background:#e31b2340;">
+                                <th>Staff Name</th><th>Whitelist</th><th>Spec</th><th>Support</th><th>Tickets</th><th>Actions</th>
+                              </tr>
+                        </thead>
+                        <tbody id="staffNotesBody"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top:1rem; display:flex; gap:10px; justify-content:center;">
+                    <button id="addStaffNotesBtn" class="mini-btn">➕ Add Staff</button>
+                    <button id="closeStaffNotesBtn" class="mini-btn" style="background:#e31b23;">Close</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        const tbody = document.getElementById("staffNotesBody");
+        function renderNotesTable() {
+            tbody.innerHTML = "";
+            staffMetrics.forEach((entry, idx) => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerHTML = `${entry.name} (${entry.roleTag})`;
+                // Whitelist with +/-
+                const wCell = row.insertCell(1);
+                wCell.innerHTML = `<div class="inline-controls"><span class="badge-count">${entry.whitelist}</span><button class="mini-btn wlplus" data-idx="${idx}">+</button><button class="mini-btn wlminus" data-idx="${idx}">-</button></div>`;
+                // Spec with +/-
+                const sCell = row.insertCell(2);
+                sCell.innerHTML = `<div class="inline-controls"><span class="badge-count">${entry.spec}</span><button class="mini-btn specplus" data-idx="${idx}">+</button><button class="mini-btn specminus" data-idx="${idx}">-</button></div>`;
+                // Support with +/-
+                const supCell = row.insertCell(3);
+                supCell.innerHTML = `<div class="inline-controls"><span class="badge-count">${entry.support}</span><button class="mini-btn suppplus" data-idx="${idx}">+</button><button class="mini-btn suppminus" data-idx="${idx}">-</button></div>`;
+                // Tickets with +/-
+                const tCell = row.insertCell(4);
+                tCell.innerHTML = `<div class="inline-controls"><span class="badge-count">${entry.tickets}</span><button class="mini-btn ticplus" data-idx="${idx}">+</button><button class="mini-btn ticminus" data-idx="${idx}">-</button></div>`;
+                const actCell = row.insertCell(5);
+                actCell.innerHTML = `<button class="mini-btn editStaffNotes" data-idx="${idx}">✏️</button> <button class="mini-btn delStaffNotes" data-idx="${idx}" style="background:#7a2e3e;">🗑️</button>`;
+            });
+            // Attach events
+            document.querySelectorAll(".wlplus").forEach(btn => btn.addEventListener("click", () => { let i = btn.dataset.idx; staffMetrics[i].whitelist = staffMetrics[i].whitelist === "✓ Whitelisted" ? "✓✓+" : "✓ Whitelisted"; renderNotesTable(); renderStaffTable(); }));
+            document.querySelectorAll(".wlminus").forEach(btn => btn.addEventListener("click", () => { let i = btn.dataset.idx; staffMetrics[i].whitelist = staffMetrics[i].whitelist === "✓ Whitelisted" ? "Pending" : "✓ Whitelisted"; renderNotesTable(); renderStaffTable(); }));
+            document.querySelectorAll(".specplus").forEach(btn => btn.addEventListener("click", () => { let i = btn.dataset.idx; staffMetrics[i].spec += 1; renderNotesTable(); renderStaffTable(); }));
+            document.querySelectorAll(".specminus").forEach(btn => btn.addEventListener("click", () => { let i = btn.dataset.idx; staffMetrics[i].spec = Math.max(0, staffMetrics[i].spec - 1); renderNotesTable(); renderStaffTable(); }));
+            document.querySelectorAll(".suppplus").forEach(btn => btn.addEventListener("click", () => { let i = btn.dataset.idx; staffMetrics[i].support += 1; renderNotesTable(); renderStaffTable(); }));
+            document.querySelectorAll(".suppminus").forEach(btn => btn.addEventListener("click", () => { let i = btn.dataset.idx; staffMetrics[i].support = Math.max(0, staffMetrics[i].support - 1); renderNotesTable(); renderStaffTable(); }));
+            document.querySelectorAll(".ticplus").forEach(btn => btn.addEventListener("click", () => { let i = btn.dataset.idx; staffMetrics[i].tickets += 1; renderNotesTable(); renderStaffTable(); }));
+            document.querySelectorAll(".ticminus").forEach(btn => btn.addEventListener("click", () => { let i = btn.dataset.idx; staffMetrics[i].tickets = Math.max(0, staffMetrics[i].tickets - 1); renderNotesTable(); renderStaffTable(); }));
+            document.querySelectorAll(".editStaffNotes").forEach(btn => btn.addEventListener("click", () => {
+                let i = btn.dataset.idx;
+                let e = staffMetrics[i];
+                let n = prompt("Name", e.name); if(n) e.name = n;
+                let w = prompt("Whitelist status", e.whitelist); if(w) e.whitelist = w;
+                let s = prompt("Spec points", e.spec); if(s) e.spec = parseInt(s)||0;
+                let su = prompt("Support points", e.support); if(su) e.support = parseInt(su)||0;
+                let t = prompt("Tickets", e.tickets); if(t) e.tickets = parseInt(t)||0;
+                renderNotesTable(); renderStaffTable();
+            }));
+            document.querySelectorAll(".delStaffNotes").forEach(btn => btn.addEventListener("click", () => {
+                if(confirm("Delete staff entry?")) { staffMetrics.splice(btn.dataset.idx, 1); renderNotesTable(); renderStaffTable(); }
+            }));
+        }
+        renderNotesTable();
+        document.getElementById("addStaffNotesBtn").onclick = () => {
+            let name = prompt("Enter staff name:");
+            if(name) {
+                staffMetrics.push({ name, roleTag: "staff", whitelist: "✓ New", spec: 0, support: 0, tickets: 0 });
+                renderNotesTable(); renderStaffTable();
+            }
+        };
+        document.getElementById("closeStaffNotesBtn").onclick = () => modal.remove();
+    }
+
+    // Render chat messages
+    function renderMessages() {
+        const container = document.getElementById("messagesContainer");
+        if (!container) return;
+        const room = channels[activeChannel];
+        if (!room) return;
+        container.innerHTML = "";
+        room.messages.forEach(msg => {
+            const div = document.createElement("div");
+            div.className = `msg ${msg.sender === "System" ? "system-msg" : ""}`;
+            const time = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : "";
+            div.innerHTML = `<strong class="mention-name" data-name="${msg.sender}">${msg.sender}</strong> <small>${time}</small><br>${msg.text}`;
+            container.appendChild(div);
+        });
+        if (activeChannel === "general") {
+            document.querySelectorAll(".mention-name").forEach(el => {
+                if (el.getAttribute("data-name") !== "System") {
+                    el.style.cursor = "pointer";
+                    el.addEventListener("click", (e) => {
+                        const name = el.getAttribute("data-name");
+                        const user = users.find(u => u.username === name);
+                        if (user) openProfileModal(user);
+                        else alert("User not found");
+                    });
+                }
+            });
+        }
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function sendMessage() {
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text || !currentSession) return;
+        if (!canSendToChannel(activeChannel, currentSession.role)) {
+            alert(`Cannot send in ${activeChannel}. Required role: ${channels[activeChannel]?.lock || "none"}`);
+            return;
+        }
+        channels[activeChannel].messages.push({ sender: currentSession.username, text, timestamp: new Date() });
+        input.value = "";
+        renderMessages();
+    }
+
+    // Profile Modal (Discord style)
+    function openProfileModal(targetUser) {
+        if (!currentSession) return;
+        const actor = currentSession;
+        const canEdit = canModifyStaff(actor.role);
+        const canPerformBan = canBan(actor.role);
+        const modalDiv = document.createElement("div");
+        modalDiv.className = "modal-overlay";
+        modalDiv.innerHTML = `
+            <div class="profile-modal">
+                <h3>👤 ${targetUser.username}</h3>
+                <p>🎭 <strong>Role:</strong> <span style="color:#ff8a8a">${targetUser.role}</span></p>
+                <p>🏅 <strong>Rank:</strong> ${targetUser.rank}</p>
+                <p>✅ <strong>Whitelisted:</strong> ${targetUser.whitelisted ? "Yes" : "No"}</p>
+                <p>🚫 <strong>Banned:</strong> ${targetUser.banned ? "BANNED" : "Active"}</p>
+                <hr style="margin:12px 0; border-color:#e31b23;">
+                <div id="profileActions">
+                    ${canEdit ? `
+                        <label>Assign new role:</label>
+                        <select id="roleSelect" style="width:100%; margin:8px 0; padding:6px; border-radius:40px;">
+                            <option value="t.spec" ${targetUser.role === "t.spec" ? "selected" : ""}>T.SPEC</option>
+                            <option value="t.whitelist" ${targetUser.role === "t.whitelist" ? "selected" : ""}>T.WHITELIST</option>
+                            <option value="t.tickets" ${targetUser.role === "t.tickets" ? "selected" : ""}>T.TICKETS</option>
+                            <option value="t.support" ${targetUser.role === "t.support" ? "selected" : ""}>T.SUPPORT</option>
+                            <option value="masters_moderator" ${targetUser.role === "masters_moderator" ? "selected" : ""}>MASTERS MODERATOR</option>
+                            <option value="member" ${targetUser.role === "member" ? "selected" : ""}>MEMBER</option>
+                            ${actor.role === "owner" ? `<option value="admin" ${targetUser.role === "admin" ? "selected" : ""}>ADMIN</option><option value="owner" ${targetUser.role === "owner" ? "selected" : ""}>OWNER</option>` : ""}
+                        </select>
+                        <button id="applyRoleBtn" class="mini-btn" style="width:100%;">Apply Role</button>
+                        <div style="display:flex; gap:6px; margin-top:10px;">
+                            <button id="staffPlusBtn" class="mini-btn">➕ STAFF +</button>
+                            <button id="staffMinusBtn" class="mini-btn">➖ STAFF -</button>
+                            <button id="addToTableBtn" class="mini-btn" style="background:#2c6e5c;">📋 Add to Staff Table</button>
+                        </div>
+                        ${canPerformBan ? `<button id="banBtn" class="mini-btn" style="background:#a13e4e; margin-top:8px; width:100%;">⛔ BAN / UNBAN</button>` : ""}
+                    ` : `<i>Insufficient permissions</i>`}
+                </div>
+                <button id="closeModalBtn" style="margin-top:16px; background:#e31b23; width:100%; padding:8px; border-radius:40px;">Close</button>
+            </div>
+        `;
+        document.body.appendChild(modalDiv);
+        if (canEdit) {
+            document.getElementById("applyRoleBtn").onclick = () => {
+                const newRole = document.getElementById("roleSelect").value;
+                if (actor.role !== "owner" && newRole === "owner") { alert("Only owner can assign owner."); return; }
+                if (actor.role !== "owner" && newRole === "admin" && actor.role !== "admin") { alert("Only admin+ can assign admin."); return; }
+                targetUser.role = newRole;
+                targetUser.rank = newRole === "owner" ? "Overlord" : newRole === "admin" ? "Administrator" : newRole === "masters_moderator" ? "Masters Moderator" : newRole.toUpperCase().replace("T.", "");
+                alert(`Role updated to ${newRole}`);
+                modalDiv.remove();
+                openProfileModal(targetUser);
+                renderStaffTable();
+            };
+            document.getElementById("staffPlusBtn").onclick = () => {
+                staffMetrics.push({ name: targetUser.username, roleTag: targetUser.role, whitelist: "⭐ Promoted", spec: 0, support: 0, tickets: 1 });
+                renderStaffTable();
+                alert("Staff + noted");
+                document.getElementById("rightPanel").classList.remove("collapsed");
+            };
+            document.getElementById("staffMinusBtn").onclick = () => {
+                staffMetrics.push({ name: targetUser.username, roleTag: targetUser.role, whitelist: "⚠️ Demerit", spec: 0, support: 0, tickets: -1 });
+                renderStaffTable();
+                alert("Staff - recorded");
+                document.getElementById("rightPanel").classList.remove("collapsed");
+            };
+            document.getElementById("addToTableBtn").onclick = () => {
+                if (staffMetrics.some(s => s.name === targetUser.username)) alert("Already in table.");
+                else {
+                    staffMetrics.push({ name: targetUser.username, roleTag: targetUser.role, whitelist: "✓ New Staff", spec: 0, support: 0, tickets: 0 });
+                    renderStaffTable();
+                    alert("Added to staff table");
+                    document.getElementById("rightPanel").classList.remove("collapsed");
+                }
+            };
+            if (canPerformBan) {
+                document.getElementById("banBtn").onclick = () => {
+                    targetUser.banned = !targetUser.banned;
+                    alert(`${targetUser.username} ${targetUser.banned ? "banned" : "unbanned"}.`);
+                    if (targetUser.banned && currentSession.id === targetUser.id) { location.reload(); }
+                    modalDiv.remove();
+                };
+            }
+        }
+        document.getElementById("closeModalBtn").onclick = () => modalDiv.remove();
+    }
+
+    // Main Dashboard (Discord layout)
+    function renderDashboard() {
+        if (!currentSession) return;
+        const root = document.getElementById("root");
+        const canAccessStaffNotes = canModifyStaff(currentSession.role);
+        root.innerHTML = `
+            <div class="app-wrapper">
+                <div class="channels-sidebar">
+                    <div class="server-header">
+                        <img src="masters.png" alt="Logo" onerror="this.style.display='none'">
+                        <span>MASTERS STAFF</span>
+                    </div>
+                    <div>
+                        <div class="channel-category">TEXT CHANNELS</div>
+                        ${Object.keys(channels).map(key => `<button class="channel-btn ${activeChannel === key ? 'active' : ''}" data-channel="${key}">${channels[key].name}</button>`).join('')}
+                    </div>
+                    <div style="margin-top: auto; font-size:0.7rem; padding: 0.5rem;">
+                        👤 ${currentSession.username}<br>🎭 ${currentSession.role}
+                        <button id="logoutBtnSide" class="mini-btn" style="margin-top:6px;">🚪 Logout</button>
+                        ${canAccessStaffNotes ? `<button id="staffNotesBtn" class="mini-btn" style="margin-top:6px; background:#2c6e5c;">📋 Staff Notes</button>` : ""}
+                    </div>
+                </div>
+                <div class="main-content">
+                    <div class="chat-header-bar">
+                        <span><strong>${channels[activeChannel]?.name || "General"}</strong> ${channels[activeChannel]?.lock ? `(🔒 ${channels[activeChannel].lock})` : ""}</span>
+                        <button id="toggleRightPanelBtn" class="mini-btn">📋 Staff Table</button>
+                    </div>
+                    <div class="chat-area">
+                        <div class="messages-panel">
+                            <div class="messages-container" id="messagesContainer"></div>
+                            <div class="chat-input-form">
+                                <input type="text" id="chatInput" placeholder="Message #${activeChannel}" autocomplete="off">
+                                <button id="sendMsgBtn">Send</button>
+                            </div>
+                        </div>
+                        <div class="right-panel collapsed" id="rightPanel">
+                            <h4>📊 Staff Metrics</h4>
+                            <div style="overflow-x:auto;">
+                                <table class="staff-table"><thead><tr><th>Staff</th><th>Whitelist</th><th>Spec</th><th>Support</th><th>Tickets</th><th>⚙️</th></tr></thead><tbody id="staffTableBody"></tbody></table>
+                            </div>
+                            <div style="display:flex; gap:6px; margin-top:12px;">
+                                <button id="addStaffEntryBtn" class="mini-btn">➕ Add Entry</button>
+                                <button id="resetStaffBtn" class="mini-btn">⟳ Reset</button>
+                                <button id="clearStaffBtn" class="mini-btn">🗑️ Clear</button>
+                            </div>
+                            <p style="font-size:0.65rem; margin-top:8px;">Click usernames in #general to edit roles & add to table.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Channel switching
+        document.querySelectorAll(".channel-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const ch = btn.getAttribute("data-channel");
+                if (canAccessChannel(ch, currentSession.role)) {
+                    activeChannel = ch;
+                    renderDashboard();
+                } else alert(`Access denied. Required: ${channels[ch]?.lock || "none"}`);
+            });
+        });
+        document.getElementById("logoutBtnSide").addEventListener("click", () => { currentSession = null; renderLogin(); });
+        document.getElementById("sendMsgBtn").addEventListener("click", sendMessage);
+        document.getElementById("chatInput").addEventListener("keypress", (e) => { if(e.key === "Enter") sendMessage(); });
+        const toggleBtn = document.getElementById("toggleRightPanelBtn");
+        const rightPanel = document.getElementById("rightPanel");
+        toggleBtn.addEventListener("click", () => rightPanel.classList.toggle("collapsed"));
+        if (canAccessStaffNotes) {
+            document.getElementById("staffNotesBtn").addEventListener("click", openStaffNotesModal);
+        }
+
+        // Staff table actions
+        document.getElementById("addStaffEntryBtn").addEventListener("click", () => {
+            if (canModifyStaff(currentSession.role)) {
+                let name = prompt("Staff name");
+                if (name) staffMetrics.push({ name, roleTag: "staff", whitelist: "✓ New", spec: 0, support: 0, tickets: 0 });
+                renderStaffTable();
+            } else alert("Insufficient rights");
+        });
+        document.getElementById("resetStaffBtn").addEventListener("click", () => {
+            if (currentSession.role === "owner" || currentSession.role === "admin") {
+                staffMetrics = [
+                    { name: "Overlord", roleTag: "owner", whitelist: "✓ Master", spec: 95, support: 88, tickets: 3 },
+                    { name: "AdminPrime", roleTag: "admin", whitelist: "✓ Elite", spec: 82, support: 91, tickets: 1 },
+                    { name: "ModeratorZen", roleTag: "masters_moderator", whitelist: "✓ Core", spec: 76, support: 79, tickets: 5 },
+                    { name: "achfoufdev", roleTag: "owner", whitelist: "✓ Supreme", spec: 100, support: 100, tickets: 99 }
+                ];
+            } else alert("Admin/owner only");
+            renderStaffTable();
+        });
+        document.getElementById("clearStaffBtn").addEventListener("click", () => {
+            if (currentSession.role === "owner" || currentSession.role === "admin") staffMetrics = [];
+            else alert("Admin/owner only");
+            renderStaffTable();
+        });
+        renderMessages();
+        renderStaffTable();
+    }
+
+    // Login screen with create account
+    function renderLogin() {
+        const root = document.getElementById("root");
+        root.innerHTML = `
+            <div class="login-container">
+                <div class="login-card">
+                    <div style="text-align:center;"><img src="masters.png" onerror="this.style.display='none'" style="max-width:80px;"><h2>MASTERS STAFF</h2></div>
+                    <div class="toggle-auth">
+                        <button id="loginTabBtn" class="auth-tab active">Login</button>
+                        <button id="signupTabBtn" class="auth-tab">Sign Up</button>
+                    </div>
+                    <div id="authFormContainer">
+                        <input type="text" id="authUser" placeholder="Username">
+                        <input type="password" id="authPass" placeholder="Password">
+                        <div id="confirmDiv" style="display:none;"><input type="password" id="confirmPass" placeholder="Confirm Password"></div>
+                        <button id="authActionBtn">Login</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        let isLogin = true;
+        const loginTab = document.getElementById("loginTabBtn");
+        const signupTab = document.getElementById("signupTabBtn");
+        const confirmDiv = document.getElementById("confirmDiv");
+        const authBtn = document.getElementById("authActionBtn");
+
+        function setMode(loginMode) {
+            isLogin = loginMode;
+            if (isLogin) {
+                loginTab.classList.add("active");
+                signupTab.classList.remove("active");
+                confirmDiv.style.display = "none";
+                authBtn.innerText = "Login";
+            } else {
+                signupTab.classList.add("active");
+                loginTab.classList.remove("active");
+                confirmDiv.style.display = "block";
+                authBtn.innerText = "Create Account";
+            }
+        }
+        loginTab.onclick = () => setMode(true);
+        signupTab.onclick = () => setMode(false);
+        authBtn.onclick = () => {
+            const user = document.getElementById("authUser").value.trim();
+            const pass = document.getElementById("authPass").value.trim();
+            if (isLogin) {
+                const found = users.find(u => u.username === user && u.password === pass && !u.banned);
+                if (found) {
+                    currentSession = { id: found.id, username: found.username, role: found.role, rank: found.rank };
+                    renderDashboard();
+                } else alert("Invalid credentials or banned.");
+            } else {
+                const confirm = document.getElementById("confirmPass").value.trim();
+                if (!user || !pass) { alert("Fill all fields"); return; }
+                if (pass !== confirm) { alert("Passwords don't match"); return; }
+                if (users.find(u => u.username === user)) { alert("Username taken"); return; }
+                const newUser = { id: generateId(), username: user, password: pass, role: "member", rank: "Newcomer", whitelisted: false, banned: false };
+                users.push(newUser);
+                alert("Account created! Please login.");
+                setMode(true);
+            }
+        };
+    }
+
+    renderLogin();
+</script>
+</body>
+</html>
